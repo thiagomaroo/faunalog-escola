@@ -1,0 +1,63 @@
+name: Gerar FaunaLog Escola APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar Capacitor
+        run: npm install
+
+      - name: Preparar arquivos web
+        run: node scripts/prepare-www.js
+
+      - name: Criar projeto Android
+        run: npx cap add android && npx cap sync android
+
+      - name: Gerar icones e splash do FaunaLog Escola
+        run: npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor "#0d6b56" --splashBackgroundColor "#f5f9f8" --splashBackgroundColorDark "#0b120f"
+
+      - name: Configurar permissoes e cores
+        run: node scripts/configure-android.js
+
+      - name: Compilar APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Preparar FaunaLog-Escola.apk
+        run: mkdir -p release-output && cp android/app/build/outputs/apk/debug/app-debug.apk release-output/FaunaLog-Escola.apk
+
+      - name: Publicar APK nos Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaunaLog-Escola-APK
+          path: release-output/FaunaLog-Escola.apk
+          retention-days: 30
+
+      - name: Publicar Link Direto Publico (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: FaunaLog Escola (Android APK)
+          body: |
+            Baixe abaixo o arquivo **FaunaLog-Escola.apk** para instalar no seu celular Android (gratuito, offline e sem precisar de conta!).
+          files: release-output/FaunaLog-Escola.apk
+          make_latest: true
