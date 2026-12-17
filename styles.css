@@ -3287,3 +3287,53 @@ button {
   text-transform: uppercase;
   color: rgba(227, 201, 139, 0.72);
 }
+
+
+/* ==================== CARTÃO DE APOIO PIX ==================== */
+
+.pix-support-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pix-support-head {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.pix-support-desc {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.pix-key-box {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: var(--text);
+  word-break: break-all;
+  user-select: all;
+  text-align: center;
+}
+
+.pix-owner {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.pix-copy-btn {
+  width: 100%;
+  margin-top: 2px;
+}
