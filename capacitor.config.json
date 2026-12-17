@@ -1,0 +1,14 @@
+{
+  "appId": "com.faunalog.escola",
+  "appName": "FaunaLog Escola",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0d6b56",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

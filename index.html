@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FaunaLog Escola — Diário de Ciências &amp; Biologia</title>
+  <meta name="description" content="Diário de campo escolar para aulas de Ciências e Biologia: registre animais, identifique espécies com fotos, ganhe medalhas e gere relatórios escolares." />
+
+  <!-- PWA / Android App -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d6b56" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b120f" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FaunaLog Escola" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+
+  <!-- Tipografia editorial + UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet para mapa interativo (com fallback offline automático em js/map.js) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Tela de Abertura (3 segundos — toque em qualquer lugar para pular) -->
+  <div class="splash-screen" id="splash-screen" role="status" aria-label="Carregando FaunaLog Escola">
+    <img class="splash-art" src="assets/splash-art.jpg" alt="" aria-hidden="true" />
+    <div class="splash-overlay">
+      <div class="splash-top">
+        <div class="splash-brand-title">FaunaLog <span class="splash-edu-badge">Escola</span></div>
+        <div class="splash-brand-sub">Ciências &amp; Biologia em Campo</div>
+      </div>
+      <div class="splash-bottom">
+        <div class="splash-progress-track">
+          <div class="splash-progress-fill"></div>
+        </div>
+        <div class="splash-credit">Idealizado por <strong>Prof. Thiago Martini Alves</strong> · @thiago_martini</div>
+        <div class="splash-skip-hint">Toque para entrar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="FaunaLog Escola Início">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="13" cy="13" r="9.5" stroke="currentColor" stroke-width="2"/>
+            <line x1="20" y1="20" x2="25.5" y2="25.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M9.5 15.8C9.5 13.7 11 12.2 13 12.2C15 12.2 16.5 13.7 16.5 15.8C16.5 17 15.2 18 13 18C10.8 18 9.5 17 9.5 15.8Z" fill="currentColor"/>
+            <circle cx="9.2" cy="10.7" r="1.4" fill="currentColor"/>
+            <circle cx="11.8" cy="8.9" r="1.4" fill="currentColor"/>
+            <circle cx="14.5" cy="8.9" r="1.4" fill="currentColor"/>
+            <circle cx="16.9" cy="10.7" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">FaunaLog <span class="brand-edu-tag">Escola</span></span>
+          <span class="brand-sub">Ciências &amp; Biologia em Campo</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-view="sightings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Registros</span>
+        </button>
+        <button class="nav-btn" data-view="trips">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Atividades</span>
+        </button>
+        <button class="nav-btn" data-view="map">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Mapa</span>
+        </button>
+        <button class="nav-btn" data-view="stats">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span>Medalhas</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="offline-pill hidden" id="offline-badge" title="Sem conexão — funcionando offline">Offline</span>
+        <button class="btn btn-secondary btn-sm btn-install hidden" id="btn-install-app" title="Instalar FaunaLog Escola">
+          <span>📲</span>
+          <span>Instalar</span>
+        </button>
+        <button class="icon-btn" id="btn-open-report" title="Gerar Relatório Escolar (PDF)" aria-label="Relatório Escolar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-backup" title="Backup, Exportação e Dados da Turma" aria-label="Backup e Dados">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-about" title="Sobre e Créditos" aria-label="Sobre e Créditos">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+        <div class="theme-picker-wrap" id="theme-picker-wrap">
+          <button class="icon-btn" id="btn-theme" title="Escolher tema de cores" aria-label="Escolher tema de cores" aria-expanded="false" aria-controls="theme-menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </button>
+          <div class="theme-menu hidden" id="theme-menu" role="menu" aria-label="Temas de cor">
+            <div class="theme-menu-title">Tema de cores</div>
+            <button type="button" class="theme-option" data-theme-value="botanical" role="menuitem">
+              <span class="theme-swatch" style="background:#f5f9f8;--swatch-accent:#0d7a5f"></span>
+              <span>Botânico <span class="theme-option-sub">Padrão escolar</span></span>
+            </button>
+            <button type="button" class="theme-option" data-theme-value="light" role="menuitem">
+              <span class="theme-swatch" style="background:#f6f3ec;--swatch-accent:#1b5e43"></span>
+              <span>Pergaminho <span class="theme-option-sub">Caderno de campo</span></span>
+            </button>
+            <button type="button" class="theme-option" data-theme-value="safari" role="menuitem">
+              <span class="theme-swatch" style="background:#faf4ea;--swatch-accent:#c45d2c"></span>
+              <span>Safari <span class="theme-option-sub">Areia &amp; terracota</span></span>
+            </button>
+            <button type="button" class="theme-option" data-theme-value="dark" role="menuitem">
+              <span class="theme-swatch" style="background:#0b120f;--swatch-accent:#34d399"></span>
+              <span>Selva Noturna <span class="theme-option-sub">Modo escuro AMOLED</span></span>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-new-sighting">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Novo Registro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Barra de Identificação Escolar (Escola + Turma + Aluno) -->
+    <div class="student-bar" id="student-bar" role="button" tabindex="0" title="Toque para configurar seu nome, turma e escola">
+      <div class="student-bar-info">
+        <span class="student-bar-icon">🎓</span>
+        <div class="student-bar-text">
+          <strong id="student-bar-name">Identifique-se (Aluno ou Professor)</strong>
+          <span id="student-bar-meta">Toque aqui para informar Escola, Turma e Nome — sem senha nem cadastro</span>
+        </div>
+      </div>
+      <span class="student-bar-edit">✏️ Editar</span>
+    </div>
+
+    <!-- ==================== VIEW: REGISTROS ==================== -->
+    <section id="view-sightings" class="view-section active">
+      <!-- Faixa de Resumo -->
+      <div class="summary-strip" id="summary-strip">
+        <div class="stat-pill">
+          <div class="stat-icon stat-icon-emerald">🐾</div>
+          <div>
+            <div class="stat-value" id="kpi-total">0</div>
+            <div class="stat-label">Registros</div>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-icon stat-icon-amber">🧬</div>
+          <div>
+            <div class="stat-value" id="kpi-species">0</div>
+            <div class="stat-label">Espécies</div>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-icon stat-icon-sky">📚</div>
+          <div>
+            <div class="stat-value" id="kpi-trips">0</div>
+            <div class="stat-label">Atividades</div>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-icon stat-icon-rose">🏅</div>
+          <div>
+            <div class="stat-value" id="kpi-medals">0/8</div>
+            <div class="stat-label">Medalhas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Busca e Filtros -->
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-row">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="search-input" placeholder="Buscar animal, escola, turma, aluno..." autocomplete="off" />
+            </div>
+            <button type="button" class="btn-filters-toggle" id="btn-toggle-filters" aria-expanded="false" aria-controls="toolbar-filters-panel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span>Filtros</span>
+              <span class="filter-active-dot hidden" id="filter-active-count">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-selects" id="toolbar-filters-panel">
+            <select id="filter-school" aria-label="Filtrar por escola">
+              <option value="all">Todas as escolas</option>
+            </select>
+            <select id="filter-class" aria-label="Filtrar por turma">
+              <option value="all">Todas as turmas</option>
+            </select>
+            <select id="filter-trip" aria-label="Filtrar por atividade">
+              <option value="all">Todas as atividades</option>
+            </select>
+            <select id="filter-diet" aria-label="Filtrar por papel ecológico">
+              <option value="all">Todos os papéis ecológicos</option>
+              <option value="herbivoro">🌿 Herbívoro</option>
+              <option value="carnivoro">🥩 Carnívoro</option>
+              <option value="onivoro">🍽️ Onívoro</option>
+              <option value="polinizador">🌸 Polinizador</option>
+              <option value="detritivoro">🍂 Detritívoro</option>
+            </select>
+            <select id="filter-context" aria-label="Filtrar por contexto">
+              <option value="all">Todos os contextos</option>
+              <option value="escola">🏫 Pátio / Escola</option>
+              <option value="casa">🏡 Em casa / Quintal</option>
+              <option value="parque">🌳 Parque / Cidade</option>
+              <option value="trilha">🥾 Saída de Campo</option>
+              <option value="viagem">✈️ Viagem</option>
+            </select>
+            <select id="sort-select" aria-label="Ordenar por">
+              <option value="date-desc">Mais recentes</option>
+              <option value="date-asc">Mais antigos</option>
+              <option value="name-asc">Nome (A–Z)</option>
+              <option value="rarity-desc">Mais raros</option>
+            </select>
+
+            <button class="chip-toggle" id="filter-favorites" title="Mostrar apenas favoritos">
+              <span>♥</span> Favoritos
+            </button>
+
+            <div class="view-mode-toggle" role="group" aria-label="Modo de visualização">
+              <button class="mode-btn active" data-layout="grid" title="Grade">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              </button>
+              <button class="mode-btn" data-layout="list" title="Lista">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-chips" id="category-chips" role="tablist" aria-label="Filtrar por grupo taxonômico"></div>
+      </div>
+
+      <div class="results-bar">
+        <span id="results-count">Mostrando 0 registros</span>
+        <button class="link-btn hidden" id="btn-clear-filters">Limpar filtros</button>
+      </div>
+
+      <div id="sightings-container" class="sightings-grid"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-illustration">🔬</div>
+        <h3>Nenhum registro encontrado</h3>
+        <p id="empty-state-msg">Comece registrando o primeiro animal observado na aula ou saída de campo!</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="btn-empty-add">+ Novo Registro</button>
+          <button class="btn btn-secondary hidden" id="btn-empty-clear">Limpar filtros</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ATIVIDADES & ÁLBUNS ==================== -->
+    <section id="view-trips" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2>Atividades &amp; Projetos de Campo</h2>
+          <p class="section-subtitle">Agrupe os registros por aula prática, saída de campo ou projeto escolar e gere relatórios prontos.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-new-trip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nova Atividade</span>
+        </button>
+      </div>
+
+      <div id="trips-grid" class="trips-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW: MAPA COLETIVO ==================== -->
+    <section id="view-map" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2>Mapa Coletivo de Fauna</h2>
+          <p class="section-subtitle" id="map-subtitle">Visualize onde cada espécie foi observada — filtre por escola, turma ou atividade.</p>
+        </div>
+        <div class="map-controls">
+          <select id="map-filter-school" aria-label="Filtrar mapa por escola">
+            <option value="all">Todas as escolas</option>
+          </select>
+          <select id="map-filter-class" aria-label="Filtrar mapa por turma">
+            <option value="all">Todas as turmas</option>
+          </select>
+          <select id="map-filter-trip" aria-label="Filtrar mapa por atividade">
+            <option value="all">Todas as atividades</option>
+          </select>
+          <select id="map-filter-category" aria-label="Filtrar mapa por grupo">
+            <option value="all">Todos os grupos</option>
+          </select>
+          <button class="btn btn-secondary" id="btn-map-fit">Centralizar pins</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-stage" id="main-map-container"></div>
+        <aside class="map-sidebar">
+          <div class="map-sidebar-header">
+            <h3>Locais Registrados</h3>
+            <span class="badge-count" id="map-pin-count">0</span>
+          </div>
+          <div class="map-pin-list" id="map-pin-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MEDALHAS & RESUMO ==================== -->
+    <section id="view-stats" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2>Medalhas &amp; Descobertas Científicas</h2>
+          <p class="section-subtitle">Acompanhe conquistas de campo, participação das turmas e a Lista de Vida completa.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-stats-report">📄 Gerar Relatório Escolar</button>
+      </div>
+
+      <div class="stats-grid" id="stats-dashboard"></div>
+    </section>
+
+    <footer class="app-footer">
+      <button type="button" class="footer-credit-btn" id="footer-about-link">
+        FaunaLog Escola · Idealizado por <strong>Prof. Thiago Martini Alves</strong> · @thiago_martini
+      </button>
+    </footer>
+  </main>
+
+  <!-- ==================== MODAL: PERFIL ESCOLAR (ESCOLA + TURMA + ALUNO) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-student-profile" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">Identificação Escolar</h2>
+        <button class="modal-close" data-close="modal-student-profile" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="student-profile-form" class="modal-body">
+        <p class="backup-info">
+          Estes dados ficam salvos apenas no seu aparelho (sem senha) e assinam automaticamente seus registros, backups da turma e relatórios escolares.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="profile-school">Escola / Instituição *</label>
+          <input type="text" id="profile-school" required placeholder="Ex: E.E. Prof. João Silva / Colégio Tiradentes" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="profile-class">Turma / Série *</label>
+            <input type="text" id="profile-class" required placeholder="Ex: 7º Ano B, 2º EM A..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profile-name">Seu Nome (Aluno ou Prof.) *</label>
+            <input type="text" id="profile-name" required placeholder="Ex: Maria Clara / Prof. Thiago" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-student-profile">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Identificação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETALHES DO AVISTAMENTO ==================== -->
+  <div class="modal-backdrop hidden" id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="modal-detail" aria-label="Fechar">&times;</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FORMULÁRIO DE AVISTAMENTO ESCOLAR ==================== -->
+  <div class="modal-backdrop hidden" id="modal-sighting-form" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Novo Registro de Campo</h2>
+        <button class="modal-close" data-close="modal-sighting-form" aria-label="Fechar">&times;</button>
+      </div>
+
+      <form id="sighting-form" class="modal-body">
+        <input type="hidden" id="field-id" />
+
+        <!-- Upload de Fotos (Câmera Android + Galeria) -->
+        <div class="form-section">
+          <div class="photo-label-row">
+            <label class="form-label">Fotos do Registro</label>
+            <div class="photo-capture-bar">
+              <button type="button" class="btn btn-primary btn-xs" id="btn-camera-capture">📸 Tirar Foto</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-gallery-pick">🖼️ Galeria</button>
+            </div>
+          </div>
+          <input type="file" id="field-camera" accept="image/*" capture="environment" hidden />
+          <div class="photo-dropzone" id="photo-dropzone">
+            <input type="file" id="field-photos" accept="image/*" multiple hidden />
+            <div class="dropzone-prompt" id="dropzone-prompt">
+              <div class="dropzone-icon">📷</div>
+              <p><strong>Toque para adicionar</strong> ou arraste fotos aqui</p>
+              <span>Fotografe o animal, pegada, ninho ou vestígio • Salvo offline</span>
+            </div>
+            <div class="photo-preview-strip" id="photo-preview-strip"></div>
+          </div>
+        </div>
+
+        <!-- Ajuda para identificar a espécie -->
+        <div class="species-helper-banner">
+          <div class="species-helper-text">
+            <strong>Não sabe qual é o animal?</strong>
+            <span>Veja fotos reais das espécies mais vistas por aqui ou digite parte do nome.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-xs" id="btn-open-species-guide">🔍 Sugerir espécies</button>
+        </div>
+
+        <!-- Identificação Científica -->
+        <div class="form-grid-2">
+          <div class="form-group autocomplete-wrap">
+            <label class="form-label" for="field-name">Nome Popular *</label>
+            <input type="text" id="field-name" required autocomplete="off" placeholder="Ex: Sabiá-laranjeira, Borboleta-monarca..." />
+            <div class="autocomplete-dropdown hidden" id="species-autocomplete" role="listbox"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-scientific">Nome Científico</label>
+            <input type="text" id="field-scientific" placeholder="Preenchido automaticamente ou digite" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="field-category">Grupo Taxonômico *</label>
+            <select id="field-category" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-conservation">Conservação (IUCN)</label>
+            <select id="field-conservation">
+              <option value="NE">Não avaliado (NE)</option>
+              <option value="LC">Pouco preocupante (LC)</option>
+              <option value="NT">Quase ameaçada (NT)</option>
+              <option value="VU">Vulnerável (VU)</option>
+              <option value="EN">Em perigo (EN)</option>
+              <option value="CR">Criticamente em perigo (CR)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-rarity">Frequência na Região</label>
+            <select id="field-rarity">
+              <option value="comum">Comum</option>
+              <option value="incomum">Incomum</option>
+              <option value="raro">Raro</option>
+              <option value="epico">Muito raro / Épico</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Campos Pedagógicos de Ciências & Biologia -->
+        <div class="bio-section-box">
+          <div class="bio-section-title">🔬 Observações de Ciências &amp; Biologia</div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" for="field-evidence">Tipo de Evidência</label>
+              <select id="field-evidence">
+                <option value="avistamento">👀 Animal avistado</option>
+                <option value="pegada">🐾 Pegada / Rastro</option>
+                <option value="ninho">🪹 Ninho / Toca / Teia</option>
+                <option value="pena_muda">🪶 Pena / Pele / Casca</option>
+                <option value="som">🎵 Som / Canto ouvido</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="field-diet">Papel Ecológico / Dieta</label>
+              <select id="field-diet">
+                <option value="nao_informado">❔ Não observado</option>
+                <option value="herbivoro">🌿 Herbívoro</option>
+                <option value="carnivoro">🥩 Carnívoro / Predador</option>
+                <option value="onivoro">🍽️ Onívoro</option>
+                <option value="polinizador">🌸 Polinizador</option>
+                <option value="detritivoro">🍂 Detritívoro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="field-activity">Período de Atividade</label>
+              <select id="field-activity">
+                <option value="nao_informado">🕒 Não informado</option>
+                <option value="diurno">☀️ Diurno</option>
+                <option value="crepuscular">🌅 Crepuscular</option>
+                <option value="noturno">🌙 Noturno</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contexto do Encontro (1 toque) -->
+        <div class="form-section">
+          <label class="form-label">Onde foi o encontro?</label>
+          <input type="hidden" id="field-context" value="escola" />
+          <div class="context-selector" id="context-selector" role="radiogroup" aria-label="Contexto do encontro">
+            <button type="button" class="context-pill active" data-context="escola">🏫 Escola</button>
+            <button type="button" class="context-pill" data-context="casa">🏡 Em casa</button>
+            <button type="button" class="context-pill" data-context="parque">🌳 Parque</button>
+            <button type="button" class="context-pill" data-context="trilha">🥾 Campo</button>
+            <button type="button" class="context-pill" data-context="viagem">✈️ Viagem</button>
+          </div>
+        </div>
+
+        <!-- Atividade & Data -->
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="field-trip">Atividade / Projeto (opcional)</label>
+            <select id="field-trip"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-date">Data *</label>
+            <input type="date" id="field-date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-time">Horário</label>
+            <input type="time" id="field-time" />
+          </div>
+        </div>
+
+        <!-- Localização -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="field-location">Local *</label>
+            <input type="text" id="field-location" required placeholder="Ex: Jardim da escola, Parque da Cidade..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-habitat">Ambiente / Habitat</label>
+            <input type="text" id="field-habitat" list="habitat-suggestions" placeholder="Ex: Jardim, Mata Atlântica, Lagoa..." />
+            <datalist id="habitat-suggestions">
+              <option value="Área urbana / Jardim escolar"></option>
+              <option value="Parque / Área verde"></option>
+              <option value="Mata Atlântica"></option>
+              <option value="Cerrado"></option>
+              <option value="Pantanal / Áreas alagadas"></option>
+              <option value="Rio / Lagoa"></option>
+              <option value="Oceano / Costa marinha"></option>
+              <option value="Caatinga"></option>
+              <option value="Amazônia"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Coordenadas + Mini Mapa Picker -->
+        <div class="form-section coords-box">
+          <div class="coords-header">
+            <label class="form-label">Coordenadas no Mapa (opcional — toque no mapa ou use o GPS)</label>
+            <div class="coords-actions">
+              <button type="button" class="btn btn-xs btn-secondary" id="btn-get-gps">📍 Usar meu GPS</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-coords">Limpar</button>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <input type="number" step="any" id="field-lat" placeholder="Latitude (ex: -23.550)" />
+            </div>
+            <div class="form-group">
+              <input type="number" step="any" id="field-lng" placeholder="Longitude (ex: -46.633)" />
+            </div>
+          </div>
+          <div class="picker-map" id="picker-map-container"></div>
+        </div>
+
+        <!-- Quantidade & Comportamento -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="field-count">Quantidade de indivíduos</label>
+            <input type="number" id="field-count" min="1" max="9999" value="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="field-behavior">Comportamento observado</label>
+            <input type="text" id="field-behavior" placeholder="Ex: Polinizando flores, voando em bando..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="field-notes">Anotações de Campo / Hipóteses</label>
+          <textarea id="field-notes" rows="3" placeholder="Descreva cores, tamanho, alimentação, relação com plantas ou curiosidades observadas..."></textarea>
+        </div>
+
+        <!-- Autoria do Registro (pré-preenchida do perfil escolar) -->
+        <div class="coords-box">
+          <label class="form-label">🎓 Autoria do Registro (para Relatório e Mapa da Turma)</label>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <input type="text" id="field-student-school" placeholder="Escola" />
+            </div>
+            <div class="form-group">
+              <input type="text" id="field-student-class" placeholder="Turma (ex: 7º A)" />
+            </div>
+            <div class="form-group">
+              <input type="text" id="field-student-name" placeholder="Nome do aluno/prof." />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-check-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="field-favorite" />
+            <span>Destacar como registro favorito ♥</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-sighting-form">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-sighting">Salvar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FORMULÁRIO DE ATIVIDADE / PROJETO ==================== -->
+  <div class="modal-backdrop hidden" id="modal-trip-form" role="dialog" aria-modal="true" aria-labelledby="trip-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="trip-modal-title">Nova Atividade Escolar</h2>
+        <button class="modal-close" data-close="modal-trip-form" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="trip-form" class="modal-body">
+        <input type="hidden" id="trip-id" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="trip-name">Nome da Atividade / Projeto *</label>
+            <input type="text" id="trip-name" required placeholder="Ex: Saída ao Parque, Fauna do Pátio..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="trip-type">Tipo</label>
+            <select id="trip-type">
+              <option value="aula">🏫 Aula / Atividade Escolar</option>
+              <option value="campo">🥾 Saída de Campo / Excursão</option>
+              <option value="cotidiano">🏡 Pátio / Quintal</option>
+              <option value="parque">🌳 Parque / Reserva</option>
+              <option value="tema">🔬 Projeto de Ciências</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="trip-destination">Local (opcional)</label>
+            <input type="text" id="trip-destination" placeholder="Ex: Jardim da escola, Parque Municipal..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="trip-biome">Bioma / Ambiente</label>
+            <input type="text" id="trip-biome" placeholder="Ex: Mata Atlântica, Área urbana..." />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="trip-start">Data de Início (opcional)</label>
+            <input type="date" id="trip-start" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="trip-end">Data de Término (opcional)</label>
+            <input type="date" id="trip-end" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="trip-description">Objetivo pedagógico / Orientações</label>
+          <textarea id="trip-description" rows="3" placeholder="Ex: Observar polinizadores e registrar interações ecológicas com as plantas..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-trip-form">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Atividade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RELATÓRIO ESCOLAR (PDF / COMPARTILHAR) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-report" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="report-modal-title">Relatório Escolar de Campo</h2>
+          <p class="guide-subtitle">Pronto para salvar em PDF, imprimir ou enviar para o professor</p>
+        </div>
+        <button class="modal-close" data-close="modal-report" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="report-filter-school">Escola</label>
+            <select id="report-filter-school">
+              <option value="all">Todas as escolas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="report-filter-class">Turma</label>
+            <select id="report-filter-class">
+              <option value="all">Todas as turmas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="report-filter-trip">Atividade / Álbum</label>
+            <select id="report-filter-trip">
+              <option value="all">Todas as atividades</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="report-preview" class="report-preview-box"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-report-share">📤 Salvar / Enviar Relatório</button>
+          <button type="button" class="btn btn-primary" id="btn-report-print">🖨️ Imprimir / Salvar PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BACKUP & DADOS DA TURMA ==================== -->
+  <div class="modal-backdrop hidden" id="modal-backup" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="backup-modal-title">Backup &amp; Dados da Turma</h2>
+        <button class="modal-close" data-close="modal-backup" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body backup-body">
+        <p class="backup-info">
+          Os registros e fotos ficam salvos offline no aparelho (<span id="storage-engine-badge">IndexedDB</span>). Alunos podem enviar seu backup JSON ao professor para montar o <strong>Mapa Coletivo da Turma</strong>!
+        </p>
+
+        <div class="backup-card">
+          <div>
+            <h4>Enviar / Salvar Backup (JSON)</h4>
+            <p>Inclui Escola, Turma, Aluno, atividades, registros e fotos — envie pelo Drive, Classroom ou WhatsApp.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-export-json">Exportar JSON</button>
+        </div>
+
+        <div class="backup-card">
+          <div>
+            <h4>Exportar Planilha (CSV / Excel)</h4>
+            <p>Tabela completa com Escola, Turma, Aluno, espécies, papel ecológico, evidência e GPS.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-export-csv">Exportar CSV</button>
+        </div>
+
+        <div class="backup-card">
+          <div>
+            <h4>Importar / Juntar Dados da Turma (JSON)</h4>
+            <p>Mescla arquivos JSON de outros alunos ou restaura um backup sem apagar seus registros atuais.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm file-btn">
+            Escolher JSON
+            <input type="file" id="input-import-json" accept="application/json,.json,*/*" hidden />
+          </label>
+        </div>
+
+        <div class="backup-danger-zone">
+          <h4>Limpar Dados do Aparelho</h4>
+          <div class="danger-actions">
+            <button class="btn btn-danger-outline btn-sm" id="btn-clear-all">Apagar todos os dados</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GUIA VISUAL DE ESPÉCIES (iNaturalist) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-species-guide" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="guide-modal-title">Qual animal você observou?</h2>
+          <p class="guide-subtitle" id="guide-location-status">Mostrando espécies comuns no Brasil</p>
+        </div>
+        <button class="modal-close" data-close="modal-species-guide" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body guide-body">
+        <div class="guide-search-row">
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="guide-search-input" placeholder="Buscar por nome (ex: beija-flor, borboleta, lagarto)..." autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-guide-gps">📍 Perto de mim</button>
+        </div>
+
+        <div class="category-chips guide-cat-chips" id="guide-category-tabs" role="tablist"></div>
+        <div id="guide-species-grid" class="guide-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SOBRE & CRÉDITOS ==================== -->
+  <div class="modal-backdrop hidden" id="modal-about" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="about-modal-title">Sobre o FaunaLog Escola</h2>
+        <button class="modal-close" data-close="modal-about" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body about-body">
+        <div class="about-hero">
+          <img src="assets/icon-192.png" alt="Ícone FaunaLog Escola" class="about-app-icon" />
+          <div>
+            <h3>FaunaLog Escola</h3>
+            <p>Ciências &amp; Biologia em Campo · Versão 1.0</p>
+          </div>
+        </div>
+
+        <div class="about-author-card">
+          <div class="about-author-label">Idealização &amp; Autoria Pedagógica</div>
+          <div class="about-author-name">Prof. Thiago Martini Alves</div>
+          <div class="about-author-role">Biólogo com Pós-Graduação em Infectologia</div>
+          <a class="btn btn-primary btn-sm about-social-btn" href="https://instagram.com/thiago_martini" target="_blank" rel="noopener noreferrer">
+            📸 Instagram @thiago_martini ↗
+          </a>
+        </div>
+
+        <p class="about-footnote">
+          Aplicativo educacional gratuito para aulas de Ciências, Biologia e saídas de campo. Consultas científicas via <strong>iNaturalist</strong>, resumos pela <strong>Wikipédia</strong> e mapas por <strong>OpenStreetMap</strong>.
+        </p>
+
+        <div class="about-actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-tutorial">🧭 Ver Tutorial Interativo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TUTORIAL INTERATIVO (4 PASSOS) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal modal-md">
+      <div class="tutorial-shell">
+        <div class="tutorial-topbar">
+          <span class="tutorial-step-badge" id="tutorial-step-badge">Passo 1 de 4</span>
+          <button type="button" class="link-btn" id="btn-tutorial-skip">Pular</button>
+        </div>
+
+        <div class="tutorial-stage" id="tutorial-stage">
+          <!-- Renderizado dinamicamente -->
+        </div>
+
+        <div class="tutorial-dots" id="tutorial-dots" aria-hidden="true"></div>
+
+        <div class="tutorial-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-tutorial-prev">← Anterior</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-tutorial-next">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox de Foto em Tela Cheia -->
+  <div class="lightbox hidden" id="photo-lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Fechar foto">&times;</button>
+    <img id="lightbox-img" src="" alt="Foto ampliada" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <!-- Barra Inferior Mobile Estilo Android (botão + central — zero sobreposição!) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegação mobile">
+    <button class="mobile-nav-btn active" data-view="sightings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Registros</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="trips">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Atividades</span>
+    </button>
+    <button class="mobile-nav-add" id="btn-fab-new" aria-label="Novo Registro" title="Novo Registro">
+      <span class="mobile-nav-add-circle">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </span>
+    </button>
+    <button class="mobile-nav-btn" data-view="map">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>Mapa</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="stats">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>Medalhas</span>
+    </button>
+  </nav>
+
+  <!-- Toast de Notificações -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Área invisível usada apenas para impressão/PDF limpo -->
+  <div id="print-sheet" class="print-only"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/seed.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/species.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Rápido — FaunaLog Escola (Aluno e Professor)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0d7a5f;
+      --primary-dark: #095945;
+      --primary-soft: #eaf5f1;
+      --accent: #c86d3b;
+      --bg: #eef3f1;
+      --card: #ffffff;
+      --border: #d5e3dd;
+      --text: #14241e;
+      --muted: #52675f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .print-toolbar {
+      max-width: 820px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #14241e;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+
+    .print-toolbar span {
+      font-size: 0.86rem;
+      opacity: 0.92;
+    }
+
+    .print-btn {
+      background: #34d399;
+      color: #081810;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto 24px;
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      box-shadow: 0 10px 30px rgba(13, 40, 30, 0.08);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 2.5px solid var(--primary);
+    }
+
+    .sheet-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sheet-brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+    }
+
+    .sheet-brand h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.55rem;
+      margin: 0;
+      color: var(--primary-dark);
+      line-height: 1.15;
+    }
+
+    .sheet-brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .role-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .role-pill.teacher {
+      background: var(--accent);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fbfdfc;
+    }
+
+    .step-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .step-card h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.04rem;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .step-card p, .step-card li {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .step-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .medals-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .medal-tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tip-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .sheet-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .print-toolbar {
+        display: none !important;
+      }
+      .sheet {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .sheet { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span>📄 <strong>Manual Visual FaunaLog Escola</strong> — Página 1: Aluno · Página 2: Professor</span>
+    <button class="print-btn" onclick="window.print()">🖨️ Salvar em PDF / Imprimir</button>
+  </div>
+
+  <!-- ==================== PÁGINA 1: GUIA DO ALUNO ==================== -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div class="sheet-brand">
+        <img src="assets/icon-192.png" alt="FaunaLog Escola" />
+        <div>
+          <h1>FaunaLog Escola</h1>
+          <p>Diário de Campo para Aulas de Ciências &amp; Biologia</p>
+        </div>
+      </div>
+      <span class="role-pill">🎓 Guia do Aluno</span>
+    </header>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">Passo 1</span>
+        <h2>📲 Instalar e se identificar</h2>
+        <ul>
+          <li>Instale o <strong>FaunaLog-Escola.apk</strong> pelo link ou QR Code fornecido pelo professor (não precisa criar conta nem senha!).</li>
+          <li>Ao abrir o app, toque na barra <strong>🎓 Identifique-se</strong> no topo e preencha sua <strong>Escola</strong>, <strong>Turma</strong> e <strong>Nome</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">Passo 2</span>
+        <h2>📸 Registrar um animal ou vestígio</h2>
+        <ul>
+          <li>Toque no botão verde <strong>+</strong> no centro da barra inferior.</li>
+          <li>Use <strong>Tirar Foto</strong> (câmera) ou <strong>Galeria</strong>. Funciona <strong>100% offline</strong> em trilhas e parques!</li>
+          <li>Também vale registrar <strong>pegadas, ninhos, penas ou sons ouvidos</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">Passo 3</span>
+        <h2>🔍 Não sabe o nome da espécie?</h2>
+        <ul>
+          <li>Toque em <strong>🔍 Sugerir espécies</strong> dentro do cadastro para ver <strong>fotos reais</strong> de animais encontrados na sua região (toque em <em>📍 Perto de mim</em>).</li>
+          <li>Ou digite parte do nome (ex.: <em>sabiá</em>, <em>borboleta</em>) e escolha na lista — o app preenche sozinho o <strong>nome científico</strong> e o status <strong>IUCN</strong>!</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">Passo 4</span>
+        <h2>🔬 Completar os dados de Biologia</h2>
+        <ul>
+          <li>Marque o <strong>Tipo de Evidência</strong>, o <strong>Papel Ecológico</strong> (polinizador, herbívoro, predador...) e o <strong>Período de Atividade</strong>.</li>
+          <li>Use <strong>📍 Usar meu GPS</strong> para o registro aparecer no Mapa.</li>
+          <li>Depois de salvar, toque em <strong>📖 Saiba mais</strong> para ler um resumo da espécie na Wikipédia!</li>
+        </ul>
+      </div>
+
+      <div class="step-card full">
+        <span class="step-num">Passo 5</span>
+        <h2>🏅 Conquistar Medalhas &amp; Entregar o Trabalho ao Professor</h2>
+        <p>Conforme você observa a natureza, desbloqueia automaticamente <strong>8 Medalhas de Cientista de Campo</strong> na aba <em>Medalhas</em>:</p>
+        <div class="medals-strip">
+          <span class="medal-tag">🌱 Primeiro Registro</span>
+          <span class="medal-tag">🦜 Ornitólogo Mirim</span>
+          <span class="medal-tag">🌸 Guardião dos Polinizadores</span>
+          <span class="medal-tag">🔎 Detetive da Natureza</span>
+          <span class="medal-tag">🌿 Ecólogo de Campo</span>
+          <span class="medal-tag">🛡️ Defensor da Fauna</span>
+          <span class="medal-tag">🗺️ Cartógrafo Naturalista</span>
+          <span class="medal-tag">🎓 Cientista da Turma</span>
+        </div>
+        <ul style="margin-top:9px">
+          <li><strong>Entregar Relatório (PDF):</strong> toque no ícone de folha <strong>📄</strong> no topo → <strong>Imprimir / Salvar PDF</strong> ou <strong>Enviar Relatório</strong> (Google Classroom, Drive ou WhatsApp).</li>
+          <li><strong>Enviar para o Mapa Coletivo da Turma:</strong> toque em <strong>⬇️ → Exportar JSON</strong> e envie o arquivo ao professor.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>🌱 Ética em Campo:</strong> observe sempre a uma distância segura, sem alimentar, perseguir ou mexer em ninhos e filhotes. Uma boa observação científica respeita a natureza!
+    </div>
+
+    <footer class="sheet-footer">
+      <span><strong>FaunaLog Escola</strong> · Idealizado por Prof. Thiago Martini Alves (Biólogo · Pós-Grad. Infectologia)</span>
+      <span>Instagram: <strong>@thiago_martini</strong></span>
+    </footer>
+  </section>
+
+  <!-- ==================== PÁGINA 2: GUIA DO PROFESSOR ==================== -->
+  <section class="sheet page-break">
+    <header class="sheet-header">
+      <div class="sheet-brand">
+        <img src="assets/icon-192.png" alt="FaunaLog Escola" />
+        <div>
+          <h1>FaunaLog Escola</h1>
+          <p>Organização de Turmas, Mapa Coletivo e Avaliação em Campo</p>
+        </div>
+      </div>
+      <span class="role-pill teacher">👩‍🏫 Guia do Professor</span>
+    </header>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">1. Distribuição</span>
+        <h2>🔗 Distribuir para a turma sem login</h2>
+        <ul>
+          <li>Suba a pasta <code>faunalog-escola</code> em um repositório <strong>público</strong> no GitHub — o workflow gera automaticamente o link público em <code>/releases/latest</code>.</li>
+          <li>Transforme esse link em um <strong>QR Code</strong> e projete na lousa: cada aluno baixa o <strong>FaunaLog-Escola.apk</strong> sem precisar criar conta.</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">2. Múltiplas Escolas</span>
+        <h2>🏫 Gerenciar várias escolas e turmas</h2>
+        <ul>
+          <li>Cada registro carrega <strong>Escola</strong>, <strong>Turma</strong> e <strong>Aluno</strong>.</li>
+          <li>Use o botão <strong>Filtros</strong> na galeria, no <strong>Mapa</strong> e no <strong>Relatório</strong> para separar instantaneamente os dados de cada escola e turma em que você leciona.</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">3. Mapa Coletivo</span>
+        <h2>🗺️ Juntar os registros de toda a sala</h2>
+        <ul>
+          <li>Peça para os alunos enviarem o arquivo <strong>JSON</strong> (<em>⬇️ → Exportar JSON</em>) no Google Classroom, Drive ou WhatsApp.</li>
+          <li>No seu celular ou computador, abra <strong>⬇️ → Escolher JSON</strong> e importe os arquivos recebidos: eles se <strong>mesclam sem apagar nada</strong>, formando o <strong>Mapa Coletivo</strong> e a tabela de participação por escola/turma!</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">4. Avaliação &amp; Dados</span>
+        <h2>📊 Relatórios consolidados e Excel (CSV)</h2>
+        <ul>
+          <li>Em <strong>📄 Relatório Escolar</strong>, filtre por Escola, Turma ou Atividade para gerar o caderno ilustrado da saída de campo em PDF.</li>
+          <li>Em <strong>⬇️ → Exportar CSV</strong>, abra a tabela completa no Excel ou Google Sheets (com nomes científicos, papel ecológico, evidência, coordenadas e autoria).</li>
+        </ul>
+      </div>
+
+      <div class="step-card full">
+        <span class="step-num">Ideias de Aula</span>
+        <h2>💡 Sugestões práticas de aplicação em Ciências e Biologia</h2>
+        <ul>
+          <li><strong>Censo do Pátio (Ensino Fundamental II):</strong> desafio de 1 semana para mapear aves e polinizadores ao redor da escola e discutir cadeias alimentares usando o gráfico de <em>Papel Ecológico</em>.</li>
+          <li><strong>Caça às Evidências:</strong> trabalhar ecologia de campo sem precisar capturar animais — valorizando a medalha <em>🔎 Detetive da Natureza</em> (pegadas, teias, ninhos, cantos).</li>
+          <li><strong>Taxonomia e Conservação (Ensino Médio):</strong> usar o Guia do iNaturalist + Wikipédia para pesquisar nomenclatura binomial (gênero e espécie) e status de ameaça da <strong>IUCN</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 Dica de sala:</strong> o app começa <strong>100% zerado</strong> (0/8 medalhas) e sem dados de exemplo — garantindo que cada medalha represente uma observação real feita pelo aluno!
+    </div>
+
+    <footer class="sheet-footer">
+      <span><strong>FaunaLog Escola</strong> · Idealizado por Prof. Thiago Martini Alves (Biólogo · Pós-Grad. Infectologia)</span>
+      <span>Instagram: <strong>@thiago_martini</strong></span>
+    </footer>
+  </section>
+</body>
+</html>

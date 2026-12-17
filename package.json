@@ -1,0 +1,21 @@
+{
+  "name": "faunalog-escola",
+  "version": "1.0.0",
+  "description": "FaunaLog Escola — Diário de Campo para Aulas de Ciências e Biologia",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.js",
+    "android:setup": "npm run prepare:www && npx cap add android && npx cap sync android && npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#0d6b56' --splashBackgroundColor '#f5f9f8' --splashBackgroundColorDark '#0b120f' && node scripts/configure-android.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
