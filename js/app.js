@@ -2050,6 +2050,43 @@
       closeModal('modal-about');
       openTutorial(0);
     });
+    $('#btn-copy-pix').addEventListener('click', async () => {
+      const key = ($('#pix-key-text').textContent || '').trim();
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(key);
+          ok = true;
+        }
+      } catch {
+        ok = false;
+      }
+      if (!ok) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = key;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ok = document.execCommand('copy');
+          ta.remove();
+        } catch {
+          ok = false;
+        }
+      }
+      const btn = $('#btn-copy-pix');
+      if (ok) {
+        btn.textContent = '✓ Chave Pix Copiada!';
+        showToast('Chave Pix copiada! Muito obrigado pelo apoio 💚', 'success');
+        setTimeout(() => {
+          btn.textContent = '📋 Copiar Chave Pix';
+        }, 2500);
+      } else {
+        showToast('Selecione e copie a chave acima para fazer o Pix.');
+      }
+    });
 
     // Filtros retráteis no celular
     const toggleFiltersBtn = $('#btn-toggle-filters');
