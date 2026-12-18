@@ -1882,7 +1882,7 @@
               ${
                 sp.photo
                   ? `<img src="${escapeHTML(sp.photo)}" alt="${escapeHTML(sp.name)}" loading="lazy" />`
-                  : `<div style="aspect-ratio:4/3;display:grid;place-items:center;font-size:2.4rem;background:var(--bg-subtle)">${cat.emoji}</div>`
+                  : `<div class="guide-card-fallback">${cat.emoji}</div>`
               }
               <div class="guide-card-body">
                 <div class="guide-card-name">${escapeHTML(sp.name)}</div>

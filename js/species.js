@@ -116,7 +116,7 @@ window.FaunaLog = window.FaunaLog || {};
         iconic_taxa: iconic,
         locale: 'pt-BR',
         preferred_place_id: String(BRAZIL_PLACE_ID),
-        per_page: '18',
+        per_page: '14',
         verifiable: 'true'
       });
 
@@ -136,7 +136,8 @@ window.FaunaLog = window.FaunaLog || {};
 
       return results
         .map((item) => normalizeTaxon(item.taxon, item.count))
-        .filter((item) => item && item.photo);
+        .filter((item) => item && item.photo)
+        .slice(0, 10);
     },
 
     async getWikiSummary(scientificName, commonName) {
