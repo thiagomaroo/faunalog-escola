@@ -2,8 +2,8 @@
    FaunaLog Escola — Service Worker (Suporte Offline)
    ========================================================= */
 
-const CACHE_NAME = 'faunalog-escola-shell-v6';
-const RUNTIME_CACHE = 'faunalog-escola-runtime-v6';
+const CACHE_NAME = 'faunalog-escola-shell-v7';
+const RUNTIME_CACHE = 'faunalog-escola-runtime-v7';
 
 const APP_SHELL = [
   './',
