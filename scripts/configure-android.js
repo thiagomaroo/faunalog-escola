@@ -70,8 +70,8 @@ if (fs.existsSync(buildGradlePath)) {
             storeFile file("release-keystore.p12")
             storeType "PKCS12"
             storePassword System.getenv("KEYSTORE_PASSWORD")?.trim()
-            keyAlias System.getenv("KEY_ALIAS")?.trim()
-            keyPassword System.getenv("KEY_PASSWORD")?.trim()
+            keyAlias (System.getenv("KEY_ALIAS")?.trim() ?: "faunalog")
+            keyPassword (System.getenv("KEY_PASSWORD")?.trim() ?: System.getenv("KEYSTORE_PASSWORD")?.trim())
         }
     }
     buildTypes {

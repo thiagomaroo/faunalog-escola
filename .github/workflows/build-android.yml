@@ -39,12 +39,33 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/release-keystore.p12
-            keytool -list -keystore android/app/release-keystore.p12 -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD | grep -E "Keystore|PrivateKeyEntry" || true
+            export CLEAN_STORE_PASS=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            export CLEAN_KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            TARGET_ALIAS="${CLEAN_KEY_ALIAS:-faunalog}"
+
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/raw-keystore.p12
+            DETECTED_ALIAS=$(keytool -list -v -keystore android/app/raw-keystore.p12 -storetype PKCS12 -storepass:env CLEAN_STORE_PASS | awk '/^Alias name:/{sub(/^Alias name:[[:space:]]*/, ""); print; exit}')
+            echo "Alias detectado na chave original: [$DETECTED_ALIAS]"
+
+            if [ -z "$DETECTED_ALIAS" ]; then
+              echo "ERRO: Nao foi possivel abrir a chave PKCS12. Verifique KEYSTORE_BASE64 e KEYSTORE_PASSWORD."
+              exit 1
+            fi
+
+            keytool -importkeystore \
+              -srckeystore android/app/raw-keystore.p12 -srcstoretype PKCS12 -srcstorepass:env CLEAN_STORE_PASS -srckeypass:env CLEAN_STORE_PASS \
+              -srcalias "$DETECTED_ALIAS" \
+              -destkeystore android/app/release-keystore.p12 -deststoretype PKCS12 -deststorepass:env CLEAN_STORE_PASS -destkeypass:env CLEAN_STORE_PASS \
+              -destalias "$TARGET_ALIAS" \
+              -noprompt
+            rm -f android/app/raw-keystore.p12
+
+            keytool -list -v -keystore android/app/release-keystore.p12 -storetype PKCS12 -storepass:env CLEAN_STORE_PASS | grep -E "Alias name:|Entry type:|SHA256:" || true
             echo "HAS_KEYSTORE=true" >> $GITHUB_ENV
-            echo "Chave fixa de assinatura carregada e validada com sucesso!"
+            echo "Chave fixa de assinatura normalizada e validada com sucesso!"
           else
             echo "HAS_KEYSTORE=false" >> $GITHUB_ENV
             echo "Aviso: Secrets de assinatura ainda nao configurados — usando modo debug temporario."
