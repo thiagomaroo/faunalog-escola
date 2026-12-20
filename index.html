@@ -248,7 +248,19 @@
 
       <div class="results-bar">
         <span id="results-count">Mostrando 0 registros</span>
-        <button class="link-btn hidden" id="btn-clear-filters">Limpar filtros</button>
+        <div class="results-bar-actions">
+          <button class="link-btn hidden" id="btn-clear-filters">Limpar filtros</button>
+          <button class="btn btn-secondary btn-xs" id="btn-select-sightings">☑️ Selecionar</button>
+        </div>
+      </div>
+
+      <div class="bulk-action-bar hidden" id="bulk-bar-sightings">
+        <span class="bulk-count" id="bulk-count-sightings">0 selecionado(s)</span>
+        <div class="bulk-buttons">
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-bulk-all-sightings">Selecionar todos</button>
+          <button type="button" class="btn btn-danger-solid btn-xs" id="btn-bulk-delete-sightings" disabled>🗑️ Excluir</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-bulk-cancel-sightings">Cancelar</button>
+        </div>
       </div>
 
       <div id="sightings-container" class="sightings-grid"></div>
@@ -271,10 +283,22 @@
           <h2>Atividades &amp; Projetos de Campo</h2>
           <p class="section-subtitle">Agrupe os registros por aula prática, saída de campo ou projeto escolar e gere relatórios prontos.</p>
         </div>
-        <button class="btn btn-primary" id="btn-new-trip">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Nova Atividade</span>
-        </button>
+        <div class="section-header-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-select-trips">☑️ Selecionar</button>
+          <button class="btn btn-primary" id="btn-new-trip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nova Atividade</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bulk-action-bar hidden" id="bulk-bar-trips">
+        <span class="bulk-count" id="bulk-count-trips">0 selecionado(s)</span>
+        <div class="bulk-buttons">
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-bulk-all-trips">Selecionar todos</button>
+          <button type="button" class="btn btn-danger-solid btn-xs" id="btn-bulk-delete-trips" disabled>🗑️ Excluir</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-bulk-cancel-trips">Cancelar</button>
+        </div>
       </div>
 
       <div id="trips-grid" class="trips-grid"></div>

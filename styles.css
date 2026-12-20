@@ -3405,3 +3405,107 @@ button {
   width: 100%;
   margin-top: 2px;
 }
+
+
+/* ==================== SELEÇÃO MÚLTIPLA & EXCLUSÃO EM LOTE ==================== */
+
+.results-bar-actions,
+.section-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-danger-solid {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+
+.btn-danger-solid:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn-danger-solid:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bulk-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--primary-soft);
+  border: 1.5px solid var(--primary);
+  border-radius: 12px;
+  animation: fadeIn 150ms ease;
+}
+
+.bulk-count {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--primary);
+}
+
+.bulk-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sighting-card.select-mode,
+.trip-card.select-mode {
+  position: relative;
+  cursor: pointer;
+}
+
+.sighting-card.is-selected,
+.trip-card.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.select-check-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 8;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--border-strong);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: all var(--transition);
+}
+
+.is-selected .select-check-badge {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .is-selected .select-check-badge {
+  color: #081810;
+}
+
+.sighting-card.select-mode .card-badges-top {
+  left: 46px;
+}
+
+.sighting-card.select-mode .fav-btn,
+.trip-card.select-mode .trip-actions {
+  pointer-events: none;
+  opacity: 0.55;
+}

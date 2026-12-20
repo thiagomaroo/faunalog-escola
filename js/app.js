@@ -28,7 +28,13 @@
       tripId: 'all',
       category: 'all'
     },
-    formPhotos: []
+    formPhotos: [],
+    bulk: {
+      sightingsMode: false,
+      selectedSightings: new Set(),
+      tripsMode: false,
+      selectedTrips: new Set()
+    }
   };
 
   /* ==================== UTILITÁRIOS ==================== */
@@ -227,6 +233,9 @@
   }
 
   function switchView(viewName, options = {}) {
+    if (state.bulk.sightingsMode || state.bulk.tripsMode) {
+      exitBulkModes(false);
+    }
     const prevView = state.view;
     state.view = viewName;
     $$('.nav-btn, .mobile-nav-btn').forEach((btn) => {
@@ -315,6 +324,11 @@
         toggleFiltersBtn.classList.remove('open');
         toggleFiltersBtn.setAttribute('aria-expanded', 'false');
       }
+      return true;
+    }
+
+    if (state.bulk.sightingsMode || state.bulk.tripsMode) {
+      exitBulkModes(true);
       return true;
     }
 
@@ -643,6 +657,12 @@
     container.className = state.layout === 'list' ? 'sightings-list' : 'sightings-grid';
 
     const empty = $('#empty-state');
+    const selectBtn = $('#btn-select-sightings');
+    if (selectBtn) {
+      selectBtn.classList.toggle('hidden', filtered.length === 0 || state.bulk.sightingsMode);
+    }
+    updateBulkSightingsBar(filtered);
+
     if (filtered.length === 0) {
       container.innerHTML = '';
       empty.classList.remove('hidden');
@@ -668,10 +688,13 @@
 
         const observerParts = [s.studentName, s.studentClass, s.studentSchool].filter(Boolean);
         const observerText = observerParts.join(' · ');
+        const inSelect = state.bulk.sightingsMode;
+        const isSel = inSelect && state.bulk.selectedSightings.has(s.id);
 
         return `
-          <article class="sighting-card ${photo ? 'has-photo' : ''}" data-id="${escapeHTML(s.id)}">
+          <article class="sighting-card ${photo ? 'has-photo' : ''} ${inSelect ? 'select-mode' : ''} ${isSel ? 'is-selected' : ''}" data-id="${escapeHTML(s.id)}">
             <div class="card-media">
+              ${inSelect ? `<div class="select-check-badge">${isSel ? '✓' : ''}</div>` : ''}
               ${
                 photo
                   ? `<img src="${photo}" alt="${escapeHTML(s.name)}" loading="lazy" />`
@@ -765,6 +788,15 @@
 
     container.querySelectorAll('.sighting-card').forEach((card) => {
       card.addEventListener('click', (e) => {
+        if (state.bulk.sightingsMode) {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = card.dataset.id;
+          if (state.bulk.selectedSightings.has(id)) state.bulk.selectedSightings.delete(id);
+          else state.bulk.selectedSightings.add(id);
+          renderSightingsView();
+          return;
+        }
         const favBtn = e.target.closest('.fav-btn');
         if (favBtn) {
           e.stopPropagation();
@@ -1178,6 +1210,11 @@
 
   function renderTripsView() {
     const grid = $('#trips-grid');
+    const selectTripsBtn = $('#btn-select-trips');
+    if (selectTripsBtn) {
+      selectTripsBtn.classList.toggle('hidden', state.trips.length === 0 || state.bulk.tripsMode);
+    }
+    updateBulkTripsBar();
 
     if (!state.trips.length) {
       grid.innerHTML = `
@@ -1203,10 +1240,13 @@
           trip.startDate || trip.endDate
             ? `${formatDateBR(trip.startDate)}${trip.endDate && trip.endDate !== trip.startDate ? ` – ${formatDateBR(trip.endDate)}` : ''}`
             : 'Projeto contínuo';
+        const inSelect = state.bulk.tripsMode;
+        const isSel = inSelect && state.bulk.selectedTrips.has(trip.id);
 
         return `
-          <article class="trip-card">
+          <article class="trip-card ${inSelect ? 'select-mode' : ''} ${isSel ? 'is-selected' : ''}" data-trip-card-id="${escapeHTML(trip.id)}">
             <div class="trip-mosaic ${mosaicClass}">
+              ${inSelect ? `<div class="select-check-badge">${isSel ? '✓' : ''}</div>` : ''}
               ${
                 photos.length
                   ? photos.map((p) => `<img src="${p}" alt="${escapeHTML(trip.name)}" loading="lazy" />`).join('')
@@ -1244,6 +1284,20 @@
         `;
       })
       .join('');
+
+    if (state.bulk.tripsMode) {
+      grid.querySelectorAll('.trip-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = card.dataset.tripCardId;
+          if (state.bulk.selectedTrips.has(id)) state.bulk.selectedTrips.delete(id);
+          else state.bulk.selectedTrips.add(id);
+          renderTripsView();
+        });
+      });
+      return;
+    }
 
     grid.querySelectorAll('[data-trip-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2267,6 +2321,157 @@
 
     bindBackupEvents();
     bindTutorialEvents();
+    bindBulkSelectionEvents();
+  }
+
+  /* ==================== SELEÇÃO MÚLTIPLA & EXCLUSÃO EM LOTE ==================== */
+
+  function exitBulkModes(reRender = true) {
+    state.bulk.sightingsMode = false;
+    state.bulk.selectedSightings.clear();
+    state.bulk.tripsMode = false;
+    state.bulk.selectedTrips.clear();
+    if (reRender) {
+      if (state.view === 'sightings') renderSightingsView();
+      if (state.view === 'trips') renderTripsView();
+    } else {
+      const b1 = $('#bulk-bar-sightings');
+      const b2 = $('#bulk-bar-trips');
+      if (b1) b1.classList.add('hidden');
+      if (b2) b2.classList.add('hidden');
+    }
+  }
+
+  function updateBulkSightingsBar(visibleList) {
+    const bar = $('#bulk-bar-sightings');
+    if (!bar) return;
+    if (!state.bulk.sightingsMode) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    const count = state.bulk.selectedSightings.size;
+    $('#bulk-count-sightings').textContent =
+      count === 1 ? '1 registro selecionado' : `${count} registros selecionados`;
+
+    const delBtn = $('#btn-bulk-delete-sightings');
+    delBtn.disabled = count === 0;
+    delBtn.textContent = count > 0 ? `🗑️ Excluir (${count})` : '🗑️ Excluir';
+
+    const allSelected =
+      visibleList.length > 0 && visibleList.every((s) => state.bulk.selectedSightings.has(s.id));
+    $('#btn-bulk-all-sightings').textContent = allSelected ? 'Desmarcar todos' : 'Selecionar todos';
+  }
+
+  function updateBulkTripsBar() {
+    const bar = $('#bulk-bar-trips');
+    if (!bar) return;
+    if (!state.bulk.tripsMode) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    const count = state.bulk.selectedTrips.size;
+    $('#bulk-count-trips').textContent =
+      count === 1 ? '1 atividade selecionada' : `${count} atividades selecionadas`;
+
+    const delBtn = $('#btn-bulk-delete-trips');
+    delBtn.disabled = count === 0;
+    delBtn.textContent = count > 0 ? `🗑️ Excluir (${count})` : '🗑️ Excluir';
+
+    const allSelected =
+      state.trips.length > 0 && state.trips.every((t) => state.bulk.selectedTrips.has(t.id));
+    $('#btn-bulk-all-trips').textContent = allSelected ? 'Desmarcar todos' : 'Selecionar todos';
+  }
+
+  function bindBulkSelectionEvents() {
+    // Registros
+    $('#btn-select-sightings').addEventListener('click', () => {
+      state.bulk.sightingsMode = true;
+      state.bulk.selectedSightings.clear();
+      pushBrowserBackState();
+      renderSightingsView();
+    });
+
+    $('#btn-bulk-cancel-sightings').addEventListener('click', () => exitBulkModes(true));
+
+    $('#btn-bulk-all-sightings').addEventListener('click', () => {
+      const visible = getFilteredSightings();
+      const allSelected =
+        visible.length > 0 && visible.every((s) => state.bulk.selectedSightings.has(s.id));
+      if (allSelected) {
+        visible.forEach((s) => state.bulk.selectedSightings.delete(s.id));
+      } else {
+        visible.forEach((s) => state.bulk.selectedSightings.add(s.id));
+      }
+      renderSightingsView();
+    });
+
+    $('#btn-bulk-delete-sightings').addEventListener('click', async () => {
+      const ids = Array.from(state.bulk.selectedSightings);
+      if (!ids.length) return;
+      const msg =
+        ids.length === 1
+          ? 'Deseja realmente excluir o registro selecionado?'
+          : `Deseja realmente excluir os ${ids.length} registros selecionados? Esta ação não pode ser desfeita.`;
+      if (!confirm(msg)) return;
+
+      for (const id of ids) {
+        await DB.deleteSighting(id);
+      }
+      exitBulkModes(false);
+      await reloadData();
+      showToast(
+        ids.length === 1 ? '1 registro excluído.' : `${ids.length} registros excluídos.`
+      );
+    });
+
+    // Atividades
+    $('#btn-select-trips').addEventListener('click', () => {
+      state.bulk.tripsMode = true;
+      state.bulk.selectedTrips.clear();
+      pushBrowserBackState();
+      renderTripsView();
+    });
+
+    $('#btn-bulk-cancel-trips').addEventListener('click', () => exitBulkModes(true));
+
+    $('#btn-bulk-all-trips').addEventListener('click', () => {
+      const allSelected =
+        state.trips.length > 0 && state.trips.every((t) => state.bulk.selectedTrips.has(t.id));
+      if (allSelected) {
+        state.bulk.selectedTrips.clear();
+      } else {
+        state.trips.forEach((t) => state.bulk.selectedTrips.add(t.id));
+      }
+      renderTripsView();
+    });
+
+    $('#btn-bulk-delete-trips').addEventListener('click', async () => {
+      const ids = Array.from(state.bulk.selectedTrips);
+      if (!ids.length) return;
+      const msg =
+        ids.length === 1
+          ? 'Deseja excluir a atividade selecionada? (Os registros vinculados serão mantidos normalmente.)'
+          : `Deseja excluir as ${ids.length} atividades selecionadas? (Os registros vinculados serão mantidos normalmente.)`;
+      if (!confirm(msg)) return;
+
+      const idSet = new Set(ids);
+      for (const s of state.sightings) {
+        if (s.tripId && idSet.has(s.tripId)) {
+          s.tripId = '';
+          await DB.saveSighting(s);
+        }
+      }
+      for (const id of ids) {
+        await DB.deleteTrip(id);
+      }
+      exitBulkModes(false);
+      await reloadData();
+      showToast(
+        ids.length === 1 ? '1 atividade excluída.' : `${ids.length} atividades excluídas.`
+      );
+    });
   }
 
   /* ==================== TUTORIAL INTERATIVO (4 PASSOS) ==================== */

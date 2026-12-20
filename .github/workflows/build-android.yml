@@ -58,6 +58,6 @@ jobs:
           tag_name: latest
           name: FaunaLog Escola (Android APK)
           body: |
-            Baixe abaixo o arquivo **FaunaLog-Escola.apk** para instalar no seu celular Android (gratuito, offline e sem precisar de conta!).
+            Baixe abaixo o arquivo **FaunaLog-Escola.apk** para instalar no seu celular Android (sem precisar de conta no GitHub!).
           files: release-output/FaunaLog-Escola.apk
           make_latest: true
