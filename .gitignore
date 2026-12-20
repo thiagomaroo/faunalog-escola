@@ -4,6 +4,7 @@ android/
 dist/
 *.keystore
 *.jks
+*.p12
 *.apk
 *.aab
 .DS_Store
