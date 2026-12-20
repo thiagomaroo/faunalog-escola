@@ -35,15 +35,51 @@ jobs:
       - name: Gerar icones e splash do FaunaLog Escola
         run: npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor "#0d6b56" --splashBackgroundColor "#f5f9f8" --splashBackgroundColorDark "#0b120f"
 
-      - name: Configurar permissoes e cores
-        run: node scripts/configure-android.js
+      - name: Preparar chave fixa de assinatura (se configurada nos Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.p12
+            echo "HAS_KEYSTORE=true" >> $GITHUB_ENV
+            echo "Chave fixa de assinatura carregada com sucesso!"
+          else
+            echo "HAS_KEYSTORE=false" >> $GITHUB_ENV
+            echo "Aviso: Secrets de assinatura ainda nao configurados — usando modo debug temporario."
+          fi
+
+      - name: Configurar permissoes, versao e assinatura
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          export APP_VERSION_CODE=$((10 + APP_VERSION_CODE))
+          node scripts/configure-android.js
 
       - name: Compilar APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            echo "Compilando APK RELEASE assinado com chave fixa..."
+            ./gradlew assembleRelease
+          else
+            echo "Compilando APK DEBUG temporario..."
+            ./gradlew assembleDebug
+          fi
 
       - name: Preparar FaunaLog-Escola.apk
-        run: mkdir -p release-output && cp android/app/build/outputs/apk/debug/app-debug.apk release-output/FaunaLog-Escola.apk
+        run: |
+          mkdir -p release-output
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk release-output/FaunaLog-Escola.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk release-output/FaunaLog-Escola.apk
+          fi
 
       - name: Publicar APK nos Artifacts
         uses: actions/upload-artifact@v4
@@ -56,8 +92,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: FaunaLog Escola (Android APK)
+          name: FaunaLog Escola v1.0.${{ github.run_number }} (Android APK)
           body: |
-            Baixe abaixo o arquivo **FaunaLog-Escola.apk** para instalar no seu celular Android (sem precisar de conta no GitHub!).
+            Baixe abaixo o arquivo **FaunaLog-Escola.apk** (versão `1.0.${{ github.run_number }}`) para instalar ou atualizar no seu celular Android (gratuito, offline e sem precisar de conta!).
           files: release-output/FaunaLog-Escola.apk
           make_latest: true
