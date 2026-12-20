@@ -1055,11 +1055,26 @@
         renderFormPhotoPreviews();
       });
     });
+
+    syncPhotoAIPanel();
+  }
+
+  function syncPhotoAIPanel() {
+    const panel = $('#photo-ai-panel');
+    const results = $('#photo-ai-results');
+    if (!panel) return;
+    const hasPhotos = state.formPhotos.length > 0;
+    panel.classList.toggle('hidden', !hasPhotos);
+    if (!hasPhotos && results) {
+      results.classList.add('hidden');
+      results.innerHTML = '';
+    }
   }
 
   async function handlePhotoFiles(fileList) {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
+    const hadPhotos = state.formPhotos.length > 0;
     for (const file of files) {
       try {
         const compressed = await DB.compressImage(file);
@@ -1070,6 +1085,13 @@
       }
     }
     renderFormPhotoPreviews();
+
+    if (!hadPhotos && state.formPhotos.length > 0 && Species && Species.isPhotoAIReady()) {
+      const cfg = Species.getAIConfig();
+      if (cfg.autoIdentify && !$('#field-name').value.trim()) {
+        runPhotoIdentification();
+      }
+    }
   }
 
   function setFormContext(contextId) {
@@ -1131,6 +1153,11 @@
     }
 
     renderFormPhotoPreviews();
+    const aiRes = $('#photo-ai-results');
+    if (aiRes) {
+      aiRes.classList.add('hidden');
+      aiRes.innerHTML = '';
+    }
     openModal('modal-sighting-form');
 
     const initLat = parseFloat($('#field-lat').value);
@@ -1839,9 +1866,113 @@
     if (item.conservation && item.conservation !== 'NE') {
       $('#field-conservation').value = item.conservation;
     }
+    if (item.diet && item.diet !== 'nao_informado') {
+      $('#field-diet').value = item.diet;
+    }
+    if (item.activityPeriod && item.activityPeriod !== 'nao_informado') {
+      $('#field-activity').value = item.activityPeriod;
+    }
+    if (item.habitat && !$('#field-habitat').value.trim()) {
+      $('#field-habitat').value = item.habitat;
+    }
     hideAutocomplete();
     closeModal('modal-species-guide');
     showToast(`Espécie preenchida: ${item.name}!`, 'success');
+  }
+
+  function openAIConfigModal() {
+    if (!Species) return;
+    const cfg = Species.getAIConfig();
+    $('#ai-proxy-url').value = cfg.proxyUrl || '';
+    $('#ai-api-key').value = cfg.apiKey || '';
+    $('#ai-auto-identify').checked = cfg.autoIdentify !== false;
+    openModal('modal-ai-config');
+  }
+
+  function saveAIConfigFromForm(e) {
+    e.preventDefault();
+    if (!Species) return;
+    Species.saveAIConfig({
+      proxyUrl: $('#ai-proxy-url').value,
+      apiKey: $('#ai-api-key').value,
+      autoIdentify: $('#ai-auto-identify').checked
+    });
+    closeModal('modal-ai-config');
+    showToast('Configuração de IA por foto salva! ✨', 'success');
+    if (state.formPhotos.length > 0 && Species.isPhotoAIReady()) {
+      runPhotoIdentification();
+    }
+  }
+
+  async function runPhotoIdentification() {
+    const resultsEl = $('#photo-ai-results');
+    if (!resultsEl || !Species || !state.formPhotos.length) return;
+
+    resultsEl.classList.remove('hidden');
+
+    if (!navigator.onLine) {
+      resultsEl.innerHTML = `<div class="ai-status-msg">📡 Sem internet no momento — você pode salvar a foto agora e identificar depois!</div>`;
+      return;
+    }
+
+    if (!Species.isPhotoAIReady()) {
+      resultsEl.innerHTML = `
+        <div class="ai-status-msg">
+          Para analisar a foto automaticamente com IA gratuita, configure o <strong>Cloudflare Worker</strong> ou uma <strong>chave Gemini</strong> em <strong>⚙️ Configurar IA</strong> (ou use o botão <em>🔍 Sugerir espécies</em> abaixo).
+        </div>
+      `;
+      return;
+    }
+
+    const btn = $('#btn-identify-photo');
+    if (btn) btn.disabled = true;
+    resultsEl.innerHTML = `<div class="ai-status-msg">✨ Analisando a foto com IA... aguarde alguns segundos.</div>`;
+
+    try {
+      const locHint = $('#field-location').value.trim() || 'Brasil';
+      const res = await Species.identifyFromPhoto(state.formPhotos[0], locHint);
+      const list = res.suggestions || [];
+
+      if (!list.length) {
+        resultsEl.innerHTML = `<div class="ai-status-msg">${escapeHTML(res.note || 'Não foi possível identificar um animal claramente nesta foto. Tente outra foto ou use o Guia Visual.')}</div>`;
+        return;
+      }
+
+      const confLabels = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+      resultsEl.innerHTML = `
+        ${res.note ? `<div class="ai-status-msg">${escapeHTML(res.note)}</div>` : ''}
+        ${list
+          .map((sp, idx) => {
+            const cat = Meta.getCategory(sp.category);
+            const diet = Meta.getDiet(sp.diet);
+            return `
+              <button type="button" class="ai-suggestion-card" data-ai-idx="${idx}">
+                <div class="ai-sug-info">
+                  <div class="ai-sug-head">
+                    <span class="ai-sug-name">${cat.emoji} ${escapeHTML(sp.name)}</span>
+                    <span class="ai-conf ai-conf-${escapeHTML(sp.confidence)}">${confLabels[sp.confidence] || 'Média'}</span>
+                  </div>
+                  ${sp.scientificName ? `<div class="ai-sug-sci">${escapeHTML(sp.scientificName)}${diet.id !== 'nao_informado' ? ` · ${diet.emoji} ${escapeHTML(diet.short)}` : ''} · IUCN: ${escapeHTML(sp.conservation)}</div>` : ''}
+                  ${sp.reason ? `<div class="ai-sug-reason">${escapeHTML(sp.reason)}</div>` : ''}
+                </div>
+                <span class="btn btn-primary btn-xs">✓ Usar</span>
+              </button>
+            `;
+          })
+          .join('')}
+      `;
+
+      resultsEl.querySelectorAll('.ai-suggestion-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          applySpeciesSuggestion(list[Number(card.dataset.aiIdx)]);
+        });
+      });
+    } catch (err) {
+      console.warn('Erro na identificação por foto:', err);
+      resultsEl.innerHTML = `<div class="ai-status-msg">Não foi possível analisar a foto agora (${escapeHTML(err.message || 'erro de rede')}). Confira a configuração em ⚙️ Configurar IA.</div>`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function hideAutocomplete() {
@@ -2104,6 +2235,13 @@
       closeModal('modal-about');
       openTutorial(0);
     });
+    $('#btn-open-ai-config').addEventListener('click', () => {
+      closeModal('modal-about');
+      openAIConfigModal();
+    });
+    $('#btn-photo-ai-settings').addEventListener('click', openAIConfigModal);
+    $('#btn-identify-photo').addEventListener('click', runPhotoIdentification);
+    $('#ai-config-form').addEventListener('submit', saveAIConfigFromForm);
     $('#btn-copy-pix').addEventListener('click', async () => {
       const key = ($('#pix-key-text').textContent || '').trim();
       let ok = false;

@@ -1632,6 +1632,7 @@ button {
 .modal-footer {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   padding-top: 14px;
   margin-top: 6px;
@@ -2638,6 +2639,15 @@ button {
   .modal-body {
     padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   }
+  .modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .modal-footer .btn {
+    width: 100%;
+    white-space: normal;
+  }
   #modal-species-guide .modal {
     height: 90vh;
     height: 90dvh;
@@ -3509,3 +3519,118 @@ button {
   pointer-events: none;
   opacity: 0.55;
 }
+
+
+/* ==================== IDENTIFICAÇÃO POR FOTO (IA) ==================== */
+
+.about-actions-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.field-hint a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.photo-ai-panel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.photo-ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.photo-ai-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-status-msg {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 4px 2px;
+}
+
+.ai-suggestion-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  text-align: left;
+  width: 100%;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.ai-suggestion-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.ai-sug-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-sug-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ai-sug-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.ai-sug-sci {
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ai-sug-reason {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.ai-conf {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.ai-conf-alta { background: rgba(22, 163, 74, 0.16); color: #15803d; }
+.ai-conf-media { background: rgba(217, 119, 6, 0.16); color: #b45309; }
+.ai-conf-baixa { background: var(--bg-subtle); color: var(--text-muted); }
+
+[data-theme="dark"] .ai-conf-alta { color: #4ade80; }
+[data-theme="dark"] .ai-conf-media { color: #fbbf24; }

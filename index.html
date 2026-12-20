@@ -431,6 +431,14 @@
             </div>
             <div class="photo-preview-strip" id="photo-preview-strip"></div>
           </div>
+          <!-- Painel de Identificação Automática pela Foto (IA) -->
+          <div class="photo-ai-panel hidden" id="photo-ai-panel">
+            <div class="photo-ai-bar">
+              <button type="button" class="btn btn-primary btn-xs" id="btn-identify-photo">✨ Identificar espécie pela foto</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-photo-ai-settings" title="Configurar IA por Foto">⚙️ Configurar IA</button>
+            </div>
+            <div class="photo-ai-results hidden" id="photo-ai-results"></div>
+          </div>
         </div>
 
         <!-- Ajuda para identificar a espécie -->
@@ -853,8 +861,46 @@
 
         <div class="about-actions-row">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-open-tutorial">🧭 Ver Tutorial Interativo</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-ai-config">✨ IA por Foto</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIGURAR IA POR FOTO ==================== -->
+  <div class="modal-backdrop hidden" id="modal-ai-config" role="dialog" aria-modal="true" aria-labelledby="ai-config-title">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="ai-config-title">✨ Identificação por Foto (IA)</h2>
+        <button class="modal-close" data-close="modal-ai-config" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="ai-config-form" class="modal-body">
+        <p class="backup-info">
+          Escolha <strong>uma das duas opções gratuitas</strong> abaixo para que o app analise fotos automaticamente e sugira a espécie:
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="ai-proxy-url">Opção A (Recomendada p/ Turmas): URL do Cloudflare Worker</label>
+          <input type="url" id="ai-proxy-url" placeholder="Ex: https://faunalog-id.seu-usuario.workers.dev" />
+          <span class="field-hint">Protege a chave na Cloudflare — nenhum aluno precisa criar conta ou chave.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ai-api-key">Opção B (Uso pessoal): Chave gratuita do Google AI Studio (Gemini)</label>
+          <input type="password" id="ai-api-key" placeholder="Cole sua chave AIza... (salva só neste aparelho)" autocomplete="off" />
+          <span class="field-hint">Gere grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>.</span>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="ai-auto-identify" checked />
+          <span>Analisar automaticamente ao tirar ou enviar uma foto</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-ai-config">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Configuração</button>
+        </div>
+      </form>
     </div>
   </div>
 
