@@ -65,23 +65,24 @@ if (fs.existsSync(buildGradlePath)) {
   }
 
   if (fs.existsSync(keystorePath) && !gradle.includes('signingConfigs')) {
-    const signingBlock = `
-    signingConfigs {
+    const signingAndBuildTypes = `signingConfigs {
         release {
             storeFile file("release-keystore.p12")
             storeType "PKCS12"
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias System.getenv("KEY_ALIAS")
-            keyPassword System.getenv("KEY_PASSWORD")
+            storePassword System.getenv("KEYSTORE_PASSWORD")?.trim()
+            keyAlias System.getenv("KEY_ALIAS")?.trim()
+            keyPassword System.getenv("KEY_PASSWORD")?.trim()
         }
     }
-    buildTypes {`;
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release`;
 
-    gradle = gradle.replace(/buildTypes\s*\{/, signingBlock.trim());
-    gradle = gradle.replace(
-      /release\s*\{/,
-      'release {\n            signingConfig signingConfigs.release'
-    );
+    const regex = /buildTypes\s*\{\s*release\s*\{/;
+    if (!regex.test(gradle)) {
+      throw new Error('[configure-android] Bloco buildTypes { release { nao encontrado no build.gradle!');
+    }
+    gradle = gradle.replace(regex, signingAndBuildTypes);
     console.log('[configure-android] Assinatura Release fixa (PKCS12) configurada no build.gradle!');
   }
 

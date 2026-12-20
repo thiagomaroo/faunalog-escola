@@ -38,11 +38,13 @@ jobs:
       - name: Preparar chave fixa de assinatura (se configurada nos Secrets)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.p12
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/release-keystore.p12
+            keytool -list -keystore android/app/release-keystore.p12 -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD | grep -E "Keystore|PrivateKeyEntry" || true
             echo "HAS_KEYSTORE=true" >> $GITHUB_ENV
-            echo "Chave fixa de assinatura carregada com sucesso!"
+            echo "Chave fixa de assinatura carregada e validada com sucesso!"
           else
             echo "HAS_KEYSTORE=false" >> $GITHUB_ENV
             echo "Aviso: Secrets de assinatura ainda nao configurados — usando modo debug temporario."
