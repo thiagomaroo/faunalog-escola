@@ -11,9 +11,8 @@ window.FaunaLog = window.FaunaLog || {};
   const INAT_API = 'https://api.inaturalist.org/v1';
   const BRAZIL_PLACE_ID = 6878;
 
-  // Quando o Prof. Thiago publicar o Cloudflare Worker, basta preencher esta URL
-  // para que todos os usuários/alunos já tenham IA por foto sem configurar nada:
-  const DEFAULT_AI_PROXY_URL = '';
+  // URL oficial do Cloudflare Worker do Prof. Thiago (IA por foto sem burocracia!)
+  const DEFAULT_AI_PROXY_URL = 'https://faunalog-id.tma-martini.workers.dev';
   const AI_CONFIG_KEY = 'faunalog_photo_ai_config_v1';
 
   const CATEGORY_TO_ICONIC = {
@@ -192,7 +191,7 @@ window.FaunaLog = window.FaunaLog || {};
 
       // Caminho A: Cloudflare Worker Proxy (sem expor chave no app!)
       if (cfg.proxyUrl) {
-        const data = await fetchJSON(cfg.proxyUrl, 25000, {
+        const data = await fetchJSON(cfg.proxyUrl, 60000, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
