@@ -18,7 +18,11 @@
 
 <p align="center">
   <a href="https://github.com/thiagomaroo/faunalog-escola/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20BAIXAR%20FAUNALOG%20ESCOLA%20(ANDROID%20APK)-0D6B56?style=for-the-badge" alt="Baixar FaunaLog Escola APK" height="44" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20BAIXAR%20ANDROID%20(APK)-0D6B56?style=for-the-badge" alt="Baixar FaunaLog Escola APK" height="44" />
+  </a>
+  &nbsp;
+  <a href="https://thiagomaroo.github.io/faunalog-escola/">
+    <img src="https://img.shields.io/badge/%F0%9F%8D%8E%20ABRIR%20NO%20iPHONE%20%2F%20iPAD%20%2F%20WEB-094F3F?style=for-the-badge" alt="Abrir FaunaLog Escola no iPhone, iPad ou Web" height="44" />
   </a>
 </p>
 
@@ -51,6 +55,12 @@ O **FaunaLog Escola** tem pacote próprio (`com.faunalog.escola`) e pode ser ins
 
 > 🔒 **Atualizações preservam 100% dos registros dos alunos!**
 > Assinado com **chave fixa definitiva (válida por 25 anos)** e `versionCode` automático: futuras versões instalam **por cima**, mantendo todos os registros, fotos e medalhas sem precisar desinstalar.
+
+### 🍎 Como Instalar no iPhone / iPad (iOS — Alunos e Professores)
+1. Abra o link oficial no navegador **Safari**: 👉 **[https://thiagomaroo.github.io/faunalog-escola/](https://thiagomaroo.github.io/faunalog-escola/)**
+2. Toque no botão **Compartilhar** (ícone de quadrado com seta para cima `⬆️`) na barra inferior do Safari.
+3. Toque em **"Adicionar à Tela de Início"** (`➕`) → **Adicionar**.
+   - Pronto! Abre em **tela cheia**, funciona **100% offline** nas aulas de campo e ainda roda direto em **computadores, notebooks e Chromebooks** da escola!
 
 ---
 

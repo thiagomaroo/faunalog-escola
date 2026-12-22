@@ -2,8 +2,8 @@
    FaunaLog Escola — Service Worker (Suporte Offline)
    ========================================================= */
 
-const CACHE_NAME = 'faunalog-escola-shell-v10';
-const RUNTIME_CACHE = 'faunalog-escola-runtime-v10';
+const CACHE_NAME = 'faunalog-escola-shell-v11';
+const RUNTIME_CACHE = 'faunalog-escola-runtime-v11';
 
 const APP_SHELL = [
   './',
@@ -61,14 +61,38 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(RUNTIME_CACHE).then((c) => c.put(req, clone));
-          }
-          return res;
-        });
+        const netFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(RUNTIME_CACHE).then((c) => c.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || netFetch;
+      })
+    );
+    return;
+  }
+
+  if (
+    url.hostname.includes('unpkg.com') ||
+    url.hostname.includes('fonts.googleapis.com') ||
+    url.hostname.includes('fonts.gstatic.com')
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const netFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(RUNTIME_CACHE).then((c) => c.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || netFetch;
       })
     );
   }
